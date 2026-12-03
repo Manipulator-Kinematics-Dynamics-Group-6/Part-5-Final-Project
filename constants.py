@@ -143,10 +143,19 @@ LINK_LENGTHS = [l0, l1, l2, l3, l4, l5]
 # PID FEEDBACK CONTROL SETTINGS
 # ==========================================
 
-# PID gains for joints 1-5
-KP = np.array([0.6, 0.7, 0.7, 0.5, 0.4])
-KI = np.array([0.7, 0.5, 0.7, 0.5, 0.6])
-KD = np.array([0.0, 0.0, 0.0, 0.0, 0.0])
+# Movement without an object
+PID_UNLOADED = {
+    "KP": np.array([0.6, 0.7, 0.7, 0.5, 0.4]),
+    "KI": np.array([0.7, 0.5, 0.7, 0.5, 0.6]),
+    "KD": np.zeros(5)
+}
+
+# Movement while carrying an object
+PID_LOADED = {
+    "KP": np.array([0.6, 0.7, 0.7, 0.5, 0.4]),
+    "KI": np.array([0.7, 0.5, 0.7, 0.5, 0.6]),
+    "KD": np.zeros(5)
+}
 
 PID_MAX_CORRECTION = 2.0
 PID_INTEGRAL_LIMIT = 5.0

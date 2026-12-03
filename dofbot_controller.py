@@ -33,10 +33,14 @@ simulated_target_q = simulated_q.copy()
 simulated_gripper = float(const.GRIPPER_OPEN)
 simulated_last_update = time.monotonic()
 
+# Mode assumes a block is held after a successful close command.
+carrying_object = False
+
 
 # Resets the simulated arm and target to a known configuration.
 def reset_simulation(joint_angles=None, gripper_angle=None):
     global simulated_q, simulated_target_q, simulated_gripper, simulated_last_update
+    global carrying_object
 
     if not const.TEST:
         raise RuntimeError("Simulation reset is only available when TEST=True.")
@@ -53,6 +57,7 @@ def reset_simulation(joint_angles=None, gripper_angle=None):
         const.GRIPPER_OPEN if gripper_angle is None else gripper_angle
     )
     simulated_last_update = time.monotonic()
+    carrying_object = False
 
 
 # Advances the simulated joints according to elapsed real time.
@@ -185,7 +190,7 @@ def wait_for_gripper(target_angle, visualizer=None):
 
 # Commands the gripper and verifies reported position.
 def command_gripper(angle, movement_time=1000, visualizer=None):
-    global simulated_gripper
+    global simulated_gripper, carrying_object
     if not np.isfinite(angle) or not 0 <= angle <= 180:
         raise ValueError("Gripper angle must be between 0 and 180 degrees.")
 
@@ -197,6 +202,15 @@ def command_gripper(angle, movement_time=1000, visualizer=None):
 
     if not wait_for_gripper(angle, visualizer):
         raise TimeoutError("Gripper failed to reach its target.")
+
+    # Infer carrying state from successfully verified GRAB / DROP positions.
+    # This does not independently confirm that a block was grasped.
+    if np.isclose(angle, const.GRIPPER_CLOSED):
+        carrying_object = True
+        logger.info("Payload mode: LOADED (gripper closed)")
+    elif np.isclose(angle, const.GRIPPER_OPEN):
+        carrying_object = False
+        logger.info("Payload mode: UNLOADED (gripper opened)")
 
 
 # Reads current gripper angle.
@@ -219,6 +233,19 @@ pid_integral = np.zeros(5, dtype=float)
 pid_previous_actual = None
 
 
+# Select the gains for the current payload mode.
+def get_pid_gains():
+    gains = const.PID_LOADED if carrying_object else const.PID_UNLOADED
+    required = ("KP", "KI", "KD")
+    selected = {}
+    for name in required:
+        value = np.asarray(gains[name], dtype=float)
+        if value.shape != (5,) or not np.all(np.isfinite(value)):
+            raise ValueError(f"{name} must contain five finite PID gains.")
+        selected[name] = value
+    return selected
+
+
 # Resets PID state at the start of each movement.
 def reset_pid():
     global pid_integral, pid_previous_actual
@@ -239,8 +266,9 @@ def calculate_pid(desired_q, actual_q, dt):
     if not np.isfinite(dt) or dt <= 0:
         raise ValueError("PID time step must be positive and finite.")
 
+    gains = get_pid_gains()
     error = desired_q - actual_q
-    P = const.KP * error
+    P = gains["KP"] * error
 
     candidate_integral = np.clip(
         pid_integral + error * dt,
@@ -252,17 +280,17 @@ def calculate_pid(desired_q, actual_q, dt):
         derivative = np.zeros(5, dtype=float)
     else:
         derivative = -(actual_q - pid_previous_actual) / dt
-    D = const.KD * derivative
+    D = gains["KD"] * derivative
 
     # Conditional integration limits windup at correction saturation.
-    proposed = P + const.KI * candidate_integral + D
+    proposed = P + gains["KI"] * candidate_integral + D
     limit = const.PID_MAX_CORRECTION
     winding_up = ((proposed > limit) & (error > 0)) | (
         (proposed < -limit) & (error < 0)
     )
     pid_integral = np.where(winding_up, pid_integral, candidate_integral)
 
-    correction = np.clip(P + const.KI * pid_integral + D, -limit, limit)
+    correction = np.clip(P + gains["KI"] * pid_integral + D, -limit, limit)
     command_q = np.clip(desired_q + correction, const.JOINT_MIN, const.JOINT_MAX)
     pid_previous_actual = actual_q.copy()
 
@@ -293,6 +321,7 @@ def execute_trajectory(gripper_state, visualizer=None, tracking=None):
     start_time = time.monotonic()
     last_feedback_time = None
     paused_duration = 0.0
+    logger.info("MOVE_TO PID mode: %s", "LOADED" if carrying_object else "UNLOADED")
     logger.debug("Trajectory started | N=%d | duration=%.2fs | PID=%s | lag=%s",
                  const.N, const.TOTAL_TIME, const.PID_ENABLED,
                  const.TEST and getattr(const, "SIMULATE_SERVO_LAG", False))
@@ -415,6 +444,7 @@ def test_config():
     reset_simulation(qstart, const.GRIPPER_OPEN)
     assert np.allclose(get_joint_angles(), qstart)
     assert np.isclose(get_gripper_angle(), const.GRIPPER_OPEN)
+    assert not carrying_object
     print("PASS: Initial state")
 
     print("\nTEST 2: Joint command updates target")
@@ -454,11 +484,13 @@ def test_config():
     print("\nTEST 7: Gripper close")
     command_gripper(const.GRIPPER_CLOSED)
     assert abs(get_gripper_angle() - const.GRIPPER_CLOSED) <= const.GRIPPER_POSITION_TOL
+    assert carrying_object
     print("PASS: Gripper close")
 
     print("\nTEST 8: Gripper open")
     command_gripper(const.GRIPPER_OPEN)
     assert abs(get_gripper_angle() - const.GRIPPER_OPEN) <= const.GRIPPER_POSITION_TOL
+    assert not carrying_object
     print("PASS: Gripper open")
 
     print("\n==========================================")
