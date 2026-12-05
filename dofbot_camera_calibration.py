@@ -84,3 +84,38 @@ def collect_calibration_image(frame, image_points, object_points):
     image_points.append(corners)
 
     return True
+
+def calibrate_camera(object_points, image_points, image_size):
+    """
+    Calculate camera intrinsics from checkerboard observations.
+    Save the results for future use.
+    """
+
+    if len(image_points) < 10:
+        raise ValueError("At least 10 calibration images recommended.")
+
+    rms, camera_matrix, dist_coeffs, rvecs, tvecs = cv2.calibrateCamera(
+        object_points,
+        image_points,
+        image_size,
+        None,
+        None
+    )
+
+    # Save calibration results
+    import os
+
+    os.makedirs(
+        os.path.dirname(const.CAMERA_CALIBRATION_FILE),
+        exist_ok=True
+    )
+
+    np.savez(
+        const.CAMERA_CALIBRATION_FILE,
+        camera_matrix=camera_matrix,
+        dist_coeffs=dist_coeffs,
+        image_size=np.array(image_size),
+        rms=rms
+    )
+
+    return rms, camera_matrix, dist_coeffs

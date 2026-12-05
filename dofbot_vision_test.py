@@ -21,3 +21,15 @@ success = calibration.collect_calibration_image(
 
 print("Image accepted:", success)
 print("Calibration images:", len(image_points))
+
+importlib.reload(calibration)
+
+rms, camera_matrix, dist_coeffs = calibration.calibrate_camera(
+    object_points,
+    image_points,
+    image_size
+)
+
+print("RMS reprojection error:", rms)
+print("\nCamera matrix:\n", camera_matrix)
+print("\nDistortion coefficients:\n", dist_coeffs)
