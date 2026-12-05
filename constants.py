@@ -171,6 +171,21 @@ IK_ATTEMPTS = 24         # Number of solver attempts
 
 
 # ==========================================
+# CAMERA CALIBRATION SETTINGS
+# ==========================================
+
+BOARD = (7, 5)           # Internal corners
+SQUARE_SIZE_M = 0.031    # 31 mm per square
+
+# Checkerboard origin relative to robot base
+BOARD_ORIGIN_ROBOT = np.array([
+    0.160,    # X = 160 mm
+    -0.124,   # Y = -124 mm
+    0.0       # Z = 0 (assumed)
+])
+
+
+# ==========================================
 # LOGGING AND REPORT FILES
 # ==========================================
 
