@@ -119,3 +119,28 @@ def calibrate_camera(object_points, image_points, image_size):
     )
 
     return rms, camera_matrix, dist_coeffs
+
+# ==========================================
+# RUN CAMERA CALIBRATION
+# ==========================================
+
+if __name__ == "__main__":
+
+    data = np.load("checkerboard_points.npz")
+
+    object_points = list(data["object_points"])
+    image_points = list(data["image_points"])
+    image_size = tuple(data["image_size"])
+
+    print(f"Loaded {len(image_points)} calibration images")
+
+    rms, camera_matrix, dist_coeffs = calibrate_camera(
+        object_points,
+        image_points,
+        image_size
+    )
+
+    print("\nRMS reprojection error:", rms)
+    print("\nCamera matrix:\n", camera_matrix)
+    print("\nDistortion coefficients:\n", dist_coeffs)
+    print("\nCalibration saved to:", const.CAMERA_CALIBRATION_FILE)
