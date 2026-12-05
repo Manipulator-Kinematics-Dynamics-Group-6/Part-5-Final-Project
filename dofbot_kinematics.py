@@ -15,15 +15,14 @@
 #
 # ==========================================
 
-# only needed if running with IPYNB files on Jupyter, comment out otherwise 
-# import import_ipynb 
-
 import warnings
 
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 import numpy as np
 
+# only needed if running with IPYNB files on Jupyter, comment out otherwise 
+# import import_ipynb 
 import constants as const
 
 

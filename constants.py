@@ -174,15 +174,19 @@ IK_ATTEMPTS = 24         # Number of solver attempts
 # CAMERA CALIBRATION SETTINGS
 # ==========================================
 
-BOARD = (7, 5)           # Internal corners
-SQUARE_SIZE_M = 0.031    # 31 mm per square
+# Checkerboard dimensions
+CHECKERBOARD_SIZE = (7, 5)   # 8x6 squares = 7x5 internal corners
+CHECKERBOARD_SQUARE_SIZE = 0.031  # meters
 
-# Checkerboard origin relative to robot base
-BOARD_ORIGIN_ROBOT = np.array([
-    0.160,    # X = 160 mm
-    -0.124,   # Y = -124 mm
-    0.0       # Z = 0 (assumed)
+# Checkerboard position relative to robot base (meters)
+CHECKERBOARD_ORIGIN = np.array([
+    0.160,    # X
+    -0.124,   # Y
+    0.0       # Z (assumed)
 ])
+
+# Calibration output
+CAMERA_CALIBRATION_FILE = "calibration/camera_intrinsics.npz"
 
 
 # ==========================================

@@ -12,6 +12,8 @@ import logging
 import time
 import numpy as np
 
+# only needed if running with IPYNB files on Jupyter, comment out otherwise 
+# import import_ipynb 
 import constants as const
 import dofbot_kinematics as kinematics
 

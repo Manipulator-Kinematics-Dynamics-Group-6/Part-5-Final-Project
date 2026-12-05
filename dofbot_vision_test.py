@@ -2,14 +2,17 @@ import cv2
 import numpy as np
 import matplotlib.pyplot as plt
 
+# only needed if running with IPYNB files on Jupyter, comment out otherwise 
+# import import_ipynb 
 import constants as const
 import dofbot_vision as vision
+import dofbot_camera_calibration as calibration
 
 frame = vision.capture_frame()
 
-preview, corners = vision.find_checkerboard(
+preview, corners = calibration.find_checkerboard(
     frame,
-    const.BOARD
+    const.CHECKERBOARD_SIZE
 )
 
 print("Checkerboard detected:", corners is not None)
