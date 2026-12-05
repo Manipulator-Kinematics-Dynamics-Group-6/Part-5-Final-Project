@@ -8,7 +8,7 @@ import cv2
 import numpy as np
 
 # only needed if running with IPYNB files on Jupyter, comment out otherwise 
-# import import_ipynb 
+import import_ipynb 
 import constants as const
 
 # ==========================================
@@ -54,3 +54,33 @@ def find_checkerboard(frame):
         corners = None
 
     return annotated, corners
+
+def collect_calibration_image(frame, image_points, object_points):
+    """
+    Detect checkerboard corners and add a valid frame
+    to the calibration dataset.
+    """
+
+    _, corners = find_checkerboard(frame)
+
+    if corners is None:
+        return False
+
+    # Physical checkerboard coordinates in meters
+    objp = np.zeros(
+        (const.CHECKERBOARD_SIZE[0] * const.CHECKERBOARD_SIZE[1], 3),
+        dtype=np.float32
+    )
+
+    objp[:, :2] = (
+        np.mgrid[
+            0:const.CHECKERBOARD_SIZE[0],
+            0:const.CHECKERBOARD_SIZE[1]
+        ].T.reshape(-1, 2)
+        * const.CHECKERBOARD_SQUARE_SIZE
+    )
+
+    object_points.append(objp)
+    image_points.append(corners)
+
+    return True
