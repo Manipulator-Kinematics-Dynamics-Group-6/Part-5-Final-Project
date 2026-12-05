@@ -171,6 +171,53 @@ IK_ATTEMPTS = 24         # Number of solver attempts
 
 
 # ==========================================
+# CAMERA VISION SETTINGS
+# ==========================================
+
+CAMERA_ID = 0
+MIN_CONTOUR_AREA = 300
+
+# HSV color detection ranges
+COLOR_RANGES = {
+    "RED": [
+        ((0, 100, 70), (10, 255, 255)),
+        ((170, 100, 70), (179, 255, 255))
+    ],
+    "GREEN": [
+        ((35, 70, 50), (85, 255, 255))
+    ],
+    "BLUE": [
+        ((90, 70, 50), (130, 255, 255))
+    ],
+    "YELLOW": [
+        ((20, 100, 100), (35, 255, 255))
+    ]
+}
+
+# BGR colors for drawing annotations
+DRAW_COLORS = {
+    "RED": (0, 0, 255),
+    "GREEN": (0, 255, 0),
+    "BLUE": (255, 0, 0),
+    "YELLOW": (0, 255, 255)
+}
+
+# Object classification
+COLOR_CATEGORIES = {
+    "RED": "TRASH",
+    "BLUE": "TRASH",
+    "GREEN": "RECYCLABLE",
+    "YELLOW": "RECYCLABLE"
+}
+
+# Sorting destinations
+BIN_NAMES = {
+    "TRASH": "TRASH_BIN",
+    "RECYCLABLE": "RECYCLING_BIN"
+}
+
+
+# ==========================================
 # CAMERA CALIBRATION SETTINGS
 # ==========================================
 

@@ -9,53 +9,9 @@
 import cv2
 import numpy as np
 
-
-# ==========================================
-# COLOR DETECTION SETTINGS
-# ==========================================
-
-CAMERA_ID = 0
-MIN_CONTOUR_AREA = 300
-
-# OpenCV HSV: H = 0-179, S/V = 0-255
-COLOR_RANGES = {
-    "RED": [
-        ((0, 100, 70), (10, 255, 255)),
-        ((170, 100, 70), (179, 255, 255))
-    ],
-    "GREEN": [
-        ((35, 70, 50), (85, 255, 255))
-    ],
-    "BLUE": [
-        ((90, 70, 50), (130, 255, 255))
-    ],
-    "YELLOW": [
-        ((20, 100, 100), (35, 255, 255))
-    ]
-}
-
-DRAW_COLORS = {
-    "RED": (0, 0, 255),
-    "GREEN": (0, 255, 0),
-    "BLUE": (255, 0, 0),
-    "YELLOW": (0, 255, 255)
-}
-
-# ==========================================
-# WASTE CLASSIFICATION
-# ==========================================
-
-COLOR_CATEGORIES = {
-    "RED": "TRASH",
-    "BLUE": "TRASH",
-    "GREEN": "RECYCLABLE",
-    "YELLOW": "RECYCLABLE"
-}
-
-BIN_NAMES = {
-    "TRASH": "TRASH_BIN",
-    "RECYCLABLE": "RECYCLING_BIN"
-}
+# only needed if running with IPYNB files on Jupyter, comment out otherwise 
+# import import_ipynb 
+import constants as const
 
 
 # ==========================================
@@ -65,7 +21,7 @@ BIN_NAMES = {
 # Captures a single frame from the DOFBOT camera.
 def capture_frame():
 
-    camera = cv2.VideoCapture(CAMERA_ID, cv2.CAP_V4L2)
+    camera = cv2.VideoCapture(const.CAMERA_ID, cv2.CAP_V4L2)
 
     if not camera.isOpened():
         camera.release()
@@ -97,7 +53,7 @@ def detect_objects(frame):
 
     kernel = np.ones((5, 5), np.uint8)
 
-    for color, ranges in COLOR_RANGES.items():
+    for color, ranges in const.COLOR_RANGES.items():
 
         mask = np.zeros(hsv.shape[:2], dtype=np.uint8)
 
@@ -126,7 +82,7 @@ def detect_objects(frame):
 
             area = cv2.contourArea(contour)
 
-            if area < MIN_CONTOUR_AREA:
+            if area < const.MIN_CONTOUR_AREA:
                 continue
 
             moments = cv2.moments(contour)
@@ -139,18 +95,18 @@ def detect_objects(frame):
 
             x, y, w, h = cv2.boundingRect(contour)
 
-            category = COLOR_CATEGORIES[color]
+            category = const.COLOR_CATEGORIES[color]
 
             detections.append({
                 "color": color,
                 "category": category,
-                "destination": BIN_NAMES[category],
+                "destination": const.BIN_NAMES[category],
                 "pixel": [cx, cy],
                 "bbox": [x, y, w, h],
                 "area_px": float(area)
             })
 
-            draw_color = DRAW_COLORS[color]
+            draw_color = const.DRAW_COLORS[color]
 
             cv2.rectangle(
                 annotated,
