@@ -152,6 +152,38 @@ def get_objects():
 
 
 # ==========================================
+# OBJECT LOCALIZATION
+# ==========================================
+
+def calibrate_tabletop(pixel_points, robot_points):
+    """
+    pixel_points: Nx2 image coordinates
+    robot_points: Nx2 robot XY coordinates (meters)
+    """
+    pixel_points = np.asarray(pixel_points, dtype=np.float32)
+    robot_points = np.asarray(robot_points, dtype=np.float32)
+
+    if len(pixel_points) < 4:
+        raise ValueError("At least 4 reference points required.")
+
+    H, mask = cv2.findHomography(pixel_points, robot_points)
+
+    if H is None:
+        raise RuntimeError("Could not calculate tabletop homography.")
+
+    return H
+
+
+def pixel_to_robot(u, v, H):
+    point = np.array([[[u, v]]], dtype=np.float32)
+
+    transformed = cv2.perspectiveTransform(point, H)
+
+    x, y = transformed[0, 0]
+    return float(x), float(y)
+
+
+# ==========================================
 # TEST CONFIGURATIONS
 # ==========================================
 

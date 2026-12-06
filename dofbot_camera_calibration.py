@@ -120,6 +120,41 @@ def calibrate_camera(object_points, image_points, image_size):
 
     return rms, camera_matrix, dist_coeffs
 
+def estimate_board_pose(frame, K, dist):
+    """
+    Estimate checkerboard pose relative to the camera.
+
+    Returns:
+        rvec: checkerboard rotation relative to camera
+        tvec: checkerboard translation relative to camera
+    """
+
+    _, corners = find_checkerboard(frame)
+
+    if corners is None:
+        raise RuntimeError("Checkerboard not detected.")
+
+    nx, ny = const.CHECKERBOARD_SIZE
+    square = const.CHECKERBOARD_SQUARE_SIZE
+
+    object_points = np.zeros((nx * ny, 3), dtype=np.float32)
+
+    object_points[:, :2] = (
+        np.mgrid[0:nx, 0:ny].T.reshape(-1, 2) * square
+    )
+
+    success, rvec, tvec = cv2.solvePnP(
+        object_points,
+        corners,
+        K,
+        dist
+    )
+
+    if not success:
+        raise RuntimeError("Checkerboard pose estimation failed.")
+
+    return rvec, tvec
+
 # ==========================================
 # RUN CAMERA CALIBRATION
 # ==========================================
