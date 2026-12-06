@@ -144,3 +144,30 @@ if __name__ == "__main__":
     print("\nCamera matrix:\n", camera_matrix)
     print("\nDistortion coefficients:\n", dist_coeffs)
     print("\nCalibration saved to:", const.CAMERA_CALIBRATION_FILE)
+    
+    # ==========================================
+    # COMPARE FIXED PRINCIPAL POINT CALIBRATION
+    # ==========================================
+
+    K_initial = np.array([
+        [914.76, 0, image_size[0] / 2],
+        [0, 914.47, image_size[1] / 2],
+        [0, 0, 1]
+    ], dtype=np.float64)
+
+    rms_fixed, K_fixed, dist_fixed, _, _ = cv2.calibrateCamera(
+        object_points,
+        image_points,
+        image_size,
+        K_initial,
+        None,
+        flags=(
+            cv2.CALIB_USE_INTRINSIC_GUESS |
+            cv2.CALIB_FIX_PRINCIPAL_POINT
+        )
+    )
+
+    print("\nOriginal RMS:", rms)
+    print("Fixed principal point RMS:", rms_fixed)
+    print("\nFixed principal point camera matrix:\n", K_fixed)
+    print("\nFixed distortion coefficients:\n", dist_fixed)
