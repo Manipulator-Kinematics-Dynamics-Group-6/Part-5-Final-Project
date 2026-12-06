@@ -171,3 +171,31 @@ if __name__ == "__main__":
     print("Fixed principal point RMS:", rms_fixed)
     print("\nFixed principal point camera matrix:\n", K_fixed)
     print("\nFixed distortion coefficients:\n", dist_fixed)
+    
+    # ==========================================
+    # SIMPLIFIED DISTORTION CALIBRATION
+    # ==========================================
+
+    K_simple = np.array([
+        [935.0, 0, image_size[0] / 2],
+        [0, 935.0, image_size[1] / 2],
+        [0, 0, 1]
+    ], dtype=np.float64)
+
+    rms_simple, K_simple, dist_simple, _, _ = cv2.calibrateCamera(
+        object_points,
+        image_points,
+        image_size,
+        K_simple,
+        np.zeros((5, 1), dtype=np.float64),
+        flags=(
+            cv2.CALIB_USE_INTRINSIC_GUESS
+            | cv2.CALIB_FIX_PRINCIPAL_POINT
+            | cv2.CALIB_ZERO_TANGENT_DIST
+            | cv2.CALIB_FIX_K3
+        )
+    )
+
+    print("\nSimplified model RMS:", rms_simple)
+    print("Camera matrix:\n", K_simple)
+    print("Distortion coefficients:\n", dist_simple)
