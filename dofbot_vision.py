@@ -28,6 +28,10 @@ def capture_frame():
         raise RuntimeError("Could not open DOFBOT camera.")
 
     try:
+        # Allow automatic exposure to stabilize
+        for _ in range(15):
+            camera.read()
+
         success, frame = camera.read()
 
         if not success:
@@ -82,7 +86,25 @@ def detect_objects(frame):
 
             area = cv2.contourArea(contour)
 
-            if area < const.MIN_CONTOUR_AREA:
+            # ==========================================
+            # FILTER DETECTED OBJECTS
+            # ==========================================
+
+            # Reject objects outside expected size range
+            if not (const.MIN_CONTOUR_AREA <= area <= const.MAX_CONTOUR_AREA):
+                continue
+
+            # Bounding box
+            x, y, w, h = cv2.boundingRect(contour)
+
+            # Reject unusually long or thin regions
+            aspect_ratio = w / max(h, 1)
+
+            if not (
+                const.MIN_ASPECT_RATIO
+                <= aspect_ratio
+                <= const.MAX_ASPECT_RATIO
+            ):
                 continue
 
             moments = cv2.moments(contour)

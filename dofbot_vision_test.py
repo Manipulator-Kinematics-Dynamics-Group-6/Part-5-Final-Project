@@ -33,3 +33,21 @@ rms, camera_matrix, dist_coeffs = calibration.calibrate_camera(
 print("RMS reprojection error:", rms)
 print("\nCamera matrix:\n", camera_matrix)
 print("\nDistortion coefficients:\n", dist_coeffs)
+
+#####
+
+import cv2
+import matplotlib.pyplot as plt
+import dofbot_vision as vision
+
+annotated, detections = vision.get_objects()
+
+print("Detected objects:", len(detections))
+
+for obj in detections:
+    print(obj["color"], obj["pixel"], obj["area_px"])
+
+plt.figure(figsize=(10, 6))
+plt.imshow(cv2.cvtColor(annotated, cv2.COLOR_BGR2RGB))
+plt.axis("off")
+plt.show()

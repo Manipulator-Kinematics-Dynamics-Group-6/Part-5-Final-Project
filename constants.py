@@ -175,7 +175,6 @@ IK_ATTEMPTS = 24         # Number of solver attempts
 # ==========================================
 
 CAMERA_ID = 0
-MIN_CONTOUR_AREA = 300
 
 # HSV color detection ranges
 COLOR_RANGES = {
@@ -215,6 +214,15 @@ BIN_NAMES = {
     "TRASH": "TRASH_BIN",
     "RECYCLABLE": "RECYCLING_BIN"
 }
+
+MIN_CONTOUR_AREA = 900
+MAX_CONTOUR_AREA = 20000
+
+MIN_SOLIDITY = 0.85
+MIN_EXTENT = 0.55
+
+MIN_ASPECT_RATIO = 0.5
+MAX_ASPECT_RATIO = 2.0
 
 
 # ==========================================
