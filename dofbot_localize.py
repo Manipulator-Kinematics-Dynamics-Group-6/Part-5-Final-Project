@@ -61,12 +61,51 @@ def find_board(frame):
     return cv2.cornerSubPix(gray, corners, (11, 11), (-1, -1), criterion)
 
 
+def show_camera_image(frame, filename='calibration/checkerboard_preview.jpg', title='Checkerboard camera preview'):
+    """Save and show camera view, even when checkerboard detection fails."""
+    out = Path(filename)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(out), frame)
+    print(f'Camera image saved: {out.resolve()}')
+    try:
+        from IPython import get_ipython
+        if get_ipython() is not None:
+            import matplotlib.pyplot as plt
+            plt.figure(figsize=(10, 7))
+            plt.imshow(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+            plt.title(title)
+            plt.axis('off')
+            plt.show()
+        else:
+            print('Open the saved JPG to view the image.')
+    except ImportError:
+        print('Open the saved JPG to view the image.')
+
+
+def preview():
+    """Take a fresh picture and show corner detection without saving a pose."""
+    frame = capture_frame()
+    annotated = frame.copy()
+    gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    flags = cv2.CALIB_CB_ADAPTIVE_THRESH | cv2.CALIB_CB_NORMALIZE_IMAGE
+    found, corners = cv2.findChessboardCorners(gray, BOARD_SIZE, flags)
+    if found:
+        cv2.drawChessboardCorners(annotated, BOARD_SIZE, corners, True)
+        print('PASS: Detected all 35 internal corners.')
+    else:
+        print('NOT DETECTED: Move the board until ALL 8 x 6 squares are in view, sharp, and well lit.')
+    show_camera_image(annotated, title='Camera view / checkerboard detection')
+    return found
+
 def setup():
     K, D, size, cal_path = load_intrinsics()
     frame = capture_frame()
     actual = [int(frame.shape[1]), int(frame.shape[0])]
     if size is not None and actual != [int(size[0]), int(size[1])]:
         raise ValueError(f'Camera size {actual} differs from calibration {size}; do not continue.')
+    # Show the live camera capture BEFORE trying to estimate a pose.
+    # If corner detection fails, preview is still displayed and saved.
+    show_camera_image(frame, title='Checkerboard setup: camera view')
     corners = find_board(frame)
     ok, rvec, tvec = cv2.solvePnP(chessboard_points(), corners, K, D)
     if not ok:
@@ -156,9 +195,11 @@ def detect():
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=['setup', 'detect'])
+    parser.add_argument('command', choices=['preview', 'setup', 'detect'])
     command = parser.parse_args().command
-    if command == 'setup':
+    if command == 'preview':
+        preview()
+    elif command == 'setup':
         setup()
     else:
         detect()
